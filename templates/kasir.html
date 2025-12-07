@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Kasir</title>
+    <style>
+        body {
+            font-family: "Segoe UI", Arial;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h2 {
+            color: #333;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .card {
+            background: #fff;
+            padding: 18px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            animation: fadeIn 0.5s;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            background: #007bff;
+            color: white;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn:hover { background: #0056d6; }
+
+        input {
+            padding: 10px;
+            margin: 6px;
+            width: 230px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+            background: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            animation: fadeIn 0.5s;
+        }
+
+        th {
+            background: #007bff;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background: #f1f7ff;
+            transition: 0.2s;
+        }
+
+        .add-btn {
+            background: #28a745;
+            padding: 7px 12px;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            border: none;
+        }
+        .add-btn:hover { background: #1c7a31; }
+
+        #cart {
+            background: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            animation: fadeIn 0.5s;
+        }
+
+        .total-box {
+            font-size: 22px;
+            font-weight: bold;
+            background: #fff;
+            padding: 15px;
+            width: fit-content;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        /* Animasi */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<h2>🛒 Sistem Kasir</h2>
+
+<!-- Form Tambah Produk -->
+<div class="card">
+    <h3>➕ Tambah Produk</h3>
+    <form method="POST">
+        <input type="text" name="name" placeholder="Nama produk" required>
+        <input type="number" name="price" placeholder="Harga" required>
+        <input type="number" name="stock" placeholder="Stok" required>
+        <button class="btn">Tambah Produk</button>
+    </form>
+</div>
+
+<!-- Search -->
+<div class="card">
+    <h3>🔍 Cari Produk</h3>
+    <form method="GET">
+        <input type="text" name="search" placeholder="Cari produk...">
+        <button class="btn">Cari</button>
+    </form>
+</div>
+
+<!-- Daftar Produk -->
+<div class="card">
+    <h3>📦 Daftar Produk</h3>
+
+    <table>
+    <tr>
+        <th>Nama</th>
+        <th>Harga</th>
+        <th>Stok</th>
+        <th>Aksi</th>
+    </tr>
+
+    {% for p in products %}
+    <tr>
+        <td>{{ p[1] }}</td>
+        <td>Rp {{ "{:,}".format(p[2]) }}</td>
+        <td>{{ p[3] }}</td>
+        <td><button class="add-btn" onclick="addToCart('{{ p[1] }}', {{ p[2] }})">+ Tambah</button></td>
+    </tr>
+    {% endfor %}
+    </table>
+</div>
+
+<hr>
+
+<!-- Keranjang -->
+<div class="card">
+    <h3>🧺 Keranjang Belanja</h3>
+
+    <table id="cart"></table>
+
+    <br>
+    <div class="total-box">Total: Rp <span id="total">0</span></div>
+    <br>
+    <button class="btn" onclick="checkout()">Checkout</button>
+</div>
+
+<script>
+let cart = [];
+
+function addToCart(name, price) {
+    cart.push({ name, price });
+    renderCart();
+}
+
+function renderCart() {
+    let table = `<tr>
+        <th>Nama</th>
+        <th>Harga</th>
+    </tr>`;
+
+    let total = 0;
+
+    cart.forEach(c => {
+        table += `<tr>
+            <td>${c.name}</td>
+            <td>Rp ${c.price.toLocaleString()}</td>
+        </tr>`;
+        total += c.price;
+    });
+
+    document.getElementById("cart").innerHTML = table;
+    document.getElementById("total").innerText = total.toLocaleString();
+}
+
+function checkout() {
+    if (cart.length === 0) return alert("Keranjang kosong!");
+
+    alert("Checkout Berhasil!");
+
+    cart = [];
+    renderCart();
+}
+</script>
+
+</body>
+</html>
